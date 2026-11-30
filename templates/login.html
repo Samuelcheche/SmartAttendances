@@ -31,8 +31,8 @@
     <form method="post" action="{% url 'login' %}">
       {% csrf_token %}
 
-      <label for="email">Email address</label>
-      <input id="email" type="email"  name="email" autocomplete="username" required>
+      <label for="email">Email or sign-in ID</label>
+      <input id="email" type="text" name="email" autocomplete="username" required>
 
       <label for="password">Password</label>
       <input id="password" type="password" name="password" autocomplete="current-password" required>

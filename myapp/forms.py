@@ -21,7 +21,7 @@ class StudentRegistrationForm(forms.Form):
         initial="student",
     )
     name = forms.CharField(max_length=150, label="Full name")
-    email = forms.EmailField(max_length=150, label="Email address")
+    email = forms.CharField(max_length=150, label="Email or sign-in ID")
     registration_number = forms.CharField(
         max_length=32, label="Registration number", required=False
     )
@@ -48,7 +48,7 @@ class StudentRegistrationForm(forms.Form):
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email__iexact=email).exists():
-            raise ValidationError("An account already exists for this email address.")
+            raise ValidationError("An account already exists for this sign-in ID.")
         return email
 
     def clean_registration_number(self):

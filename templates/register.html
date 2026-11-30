@@ -12,7 +12,7 @@ body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#202263;color:#0a0e1
 <main class="container">
   <section class="card">
     <h1>Create an account</h1>
-    <p>Register with any valid email address. Students can access their own attendance area. Lecturer and administrator access requests require approval.</p>
+    <p>Use any sign-in ID, including an email address. The system does not verify the email inbox. Students can access their own attendance area. Lecturer and administrator access requests require approval.</p>
     {% for message in messages %}
       <div class="notice {% if message.tags == 'error' %}notice-error{% elif message.tags == 'success' %}notice-success{% endif %}" role="status">{{ message }}</div>
     {% endfor %}

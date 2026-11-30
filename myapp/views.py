@@ -130,7 +130,7 @@ def login_view(request):
             login(request, user)
             messages.success(request, "You are now logged in!")
             return redirect(_landing_page(user))
-        messages.error(request, "Invalid email address or password.")
+        messages.error(request, "Invalid sign-in ID or password.")
     return render(request, "login.html")
 
 
@@ -146,7 +146,7 @@ def register(request):
         except IntegrityError:
             messages.error(
                 request,
-                "That email or registration number is already registered. Please check and try again.",
+                "That sign-in ID or registration number is already registered. Please check and try again.",
             )
         else:
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")

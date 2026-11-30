@@ -67,6 +67,32 @@ class StudentAccountTests(TestCase):
         self.assertNotEqual(user.student_profile.pin_hash, "4821")
         self.assertEqual(self.client.get(reverse("student")).status_code, 200)
 
+    def test_registration_and_login_accept_non_email_sign_in_id(self):
+        self.assertNotContains(self.client.get(reverse("register")), 'type="email"')
+        self.assertNotContains(self.client.get(reverse("login")), 'type="email"')
+
+        response = self.client.post(
+            reverse("register"),
+            {
+                "name": "Amina Wanjiru",
+                "email": "student-id",
+                "registration_number": "CS/006/2026",
+                "pin": "4821",
+                "password": "Strong-Uncommon-Pass-728!",
+                "confirm_password": "Strong-Uncommon-Pass-728!",
+            },
+        )
+
+        self.assertRedirects(response, reverse("student"))
+        self.client.logout()
+
+        response = self.client.post(
+            reverse("login"),
+            {"email": "STUDENT-ID", "password": "Strong-Uncommon-Pass-728!"},
+        )
+
+        self.assertRedirects(response, reverse("student"))
+
     def test_lecturer_registration_creates_pending_request_without_staff_access(self):
         response = self.client.post(
             reverse("register"),
