@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | Smart Attendance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1d4ed8;--primary-dark:#1e3a8a;--ink:#111827;--muted:#4b5563;--line:#d1d5db;--surface:#fff;--background:#f3f4f6}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--background);color:var(--ink);line-height:1.6}.container{width:min(1180px,100% - 2rem);margin-inline:auto}.site-header{background:var(--surface);border-bottom:1px solid var(--line)}.header-inner{display:flex;align-items:center;justify-content:space-between;padding:1rem 0;gap:1rem;flex-wrap:wrap}.brand{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;color:var(--primary-dark);text-decoration:none}.main-nav{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}.main-nav a{color:var(--muted);text-decoration:none;font-weight:500}.main-nav a:hover,.main-nav a:focus-visible{color:var(--primary)}.page{padding:2rem 0 4rem}.card{background:var(--surface);border:1px solid var(--line);border-radius:.5rem;padding:1.5rem;margin-bottom:1.5rem}h1,h2{color:var(--primary-dark);margin-top:0}.grid{display:grid;gap:1.25rem}.grid-3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}.button{display:inline-block;padding:.65rem 1.1rem;border:1px solid transparent;border-radius:.35rem;background:var(--primary);color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}.button:hover{background:var(--primary-dark)}.button-secondary{background:#fff;color:var(--primary-dark);border-color:var(--line)}.notice{padding:.9rem 1rem;border-left:4px solid var(--primary);background:#eff6ff;margin-bottom:1.25rem}.site-footer{border-top:1px solid var(--line);background:var(--surface);padding:1.25rem 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{% url 'index' %}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21V12h6v9"/></svg>
+      Smart Attendance
+    </a>
+    <nav class="main-nav">
+      <a href="{% url 'index' %}">Dashboard</a>
+      <a href="{% url 'kiosk' %}">Kiosk</a>
+      {% if user.student_profile %}<a href="{% url 'student' %}">Student</a>{% endif %}
+      {% if user.is_staff %}<a href="{% url 'lecturer' %}">Lecturer</a>{% endif %}
+      {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+      <a href="{% url 'docs' %}">Project analysis</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button button-secondary" type="submit">Sign out</button></form>
+    </nav>
+  </div>
+</header>
+
+<main class="container page">
+  {% for message in messages %}
+    <div class="notice {% if message.tags == 'error' %}notice-error{% elif message.tags == 'success' %}notice-success{% endif %}" role="status">{{ message }}</div>
+  {% endfor %}
+  <div class="card">
+    <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+    <p class="notice">
+      Students check in from their own student page using their personal PIN. Attendance is recorded only for the signed-in account.
+    </p>
+    <p>Signed in as {{ user.email|default:user.username }}{% if user.student_profile %} (student){% elif user.is_superuser %} (administrator){% elif user.is_staff %} (lecturer){% elif user.lecturer_profile %} (lecturer access pending){% elif user.admin_profile %} (administrator access pending){% endif %}.</p>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card">
+      <h2>Classroom kiosk</h2>
+      <p>Open the full-screen check-in page used at the lecture-hall entrance.</p>
+      <a class="button" href="{% url 'kiosk' %}">Open kiosk</a>
+    </div>
+
+    <div class="card">
+      <h2>Student area</h2>
+      <p>Review consent, view attendance and submit a dispute.</p>
+      {% if user.student_profile %}<a class="button button-secondary" href="{% url 'student' %}">Open student area</a>{% else %}<p>Sign in as a student to open the student area.</p>{% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Lecturer area</h2>
+      <p>Start or close attendance sessions and monitor live attendance.</p>
+      {% if user.is_staff %}<a class="button button-secondary" href="{% url 'lecturer' %}">Open lecturer area</a>{% elif user.lecturer_profile %}<p>Your lecturer access request is awaiting administrator approval.</p>{% else %}<p>Lecturer access is managed by an administrator.</p>{% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Administration</h2>
+      <p>Manage students, units, lecture halls, devices and reports.</p>
+      {% if user.is_superuser %}<a class="button button-secondary" href="{% url 'admin:index' %}">Open administration</a>{% elif user.admin_profile %}<p>Your administrator access request is awaiting approval.</p>{% else %}<p>Administrator access is managed by an administrator.</p>{% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Project analysis</h2>
+      <p>Read feasibility, process model, requirements and privacy documentation.</p>
+      <a class="button button-secondary" href="{% url 'docs' %}">Open analysis</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">Smart Attendance System | University project demonstration</div>
+</footer>
+
+</body>
+</html>

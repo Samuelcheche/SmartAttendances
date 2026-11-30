@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecturer dashboard | Smart Attendance System</title>
+<style>
+body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#f3f4f6;color:#111827}.container{width:min(1180px,calc(100% - 2rem));margin:auto}.header{background:#fff;border-bottom:1px solid #d1d5db}.header-inner{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;flex-wrap:wrap}.main-nav{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.main-nav a{color:#1e3a8a}.page{padding:2rem 0}.card{background:#fff;border:1px solid #d1d5db;border-radius:.5rem;padding:1.5rem;margin-bottom:1.25rem}h1,h2{color:#1e3a8a;margin-top:0}.notice{padding:.8rem 1rem;border-left:4px solid #1d4ed8;background:#eff6ff;margin:.75rem 0}.notice-error{border-color:#b91c1c;background:#fef2f2}.notice-success{border-color:#15803d;background:#f0fdf4}.button{display:inline-block;padding:.55rem .9rem;border:1px solid #1d4ed8;border-radius:.35rem;background:#1d4ed8;color:#fff;font:inherit;cursor:pointer}.button-secondary{background:#fff;color:#1e3a8a;border-color:#9ca3af}input,select{width:100%;padding:.5rem;border:1px solid #9ca3af;border-radius:.3rem;font:inherit;box-sizing:border-box}label{display:block;font-weight:600;margin:.5rem 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:800px}th,td{text-align:left;padding:.7rem;border-bottom:1px solid #d1d5db;vertical-align:top}th{background:#e5e7eb}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="container header-inner">
+    <a href="{% url 'index' %}"><strong>Smart Attendance</strong></a>
+    <nav class="main-nav">
+      <a href="{% url 'index' %}">Dashboard</a>
+      <a href="{% url 'lecturer' %}">Lectures</a>
+      <a href="{% url 'kiosk' %}">Kiosk</a>
+      <a href="{% url 'docs' %}">Project analysis</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button button-secondary" type="submit">Sign out</button></form>
+    </nav>
+  </div>
+</header>
+<main class="container page">
+  {% for message in messages %}
+    <div class="notice {% if message.tags == 'error' %}notice-error{% elif message.tags == 'success' %}notice-success{% endif %}" role="status">{{ message }}</div>
+  {% endfor %}
+  <section class="card">
+    <h1>Lecturer dashboard</h1>
+    {% if active_session %}
+      <p class="notice">Session open: {{ active_session.unit_code }} — {{ active_session.unit_name }} · {{ active_session.hall }}</p>
+      <form method="post" action="{% url 'close_session' %}">{% csrf_token %}<button class="button button-secondary" type="submit">Close attendance</button></form>
+    {% else %}
+      <p class="notice">No attendance session is currently open.</p>
+      <form method="post" action="{% url 'start_session' %}">
+        {% csrf_token %}
+        <div class="grid">
+          <label>Unit code<input name="unit_code" value="CSC201" required></label>
+          <label>Unit name<input name="unit_name" value="Data Structures and Algorithms" required></label>
+          <label>Lecture hall<input name="hall" value="Main Lecture Hall A" required></label>
+        </div>
+        <button class="button" type="submit">Start attendance</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Student attendance{% if active_session %} — {{ active_session.unit_code }}{% endif %}</h2>
+    {% if active_session %}
+      <p class="notice">Students present (on time or late): {{ attendance_count }}</p>
+    {% endif %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Registration number</th><th>Status</th><th>Method</th><th>Correction</th></tr></thead>
+        <tbody>
+          {% for row in student_rows %}
+            <tr>
+              <td>{{ row.profile.user.get_full_name|default:row.profile.user.email }}</td>
+              <td>{{ row.profile.registration_number }}</td>
+              <td>{% if row.record %}{{ row.record.get_status_display }}{% else %}Not checked in{% endif %}</td>
+              <td>{% if row.record %}{{ row.record.get_method_display }}{% else %}—{% endif %}</td>
+              <td>
+                {% if active_session %}
+                  <form method="post" action="{% url 'override_attendance' row.profile.user_id %}">
+                    {% csrf_token %}
+                    <label>Status
+                      <select name="status" required>
+                        <option value="present" {% if row.record.status == 'present' %}selected{% endif %}>Present</option>
+                        <option value="late" {% if row.record.status == 'late' %}selected{% endif %}>Late</option>
+                        <option value="absent" {% if row.record.status == 'absent' %}selected{% endif %}>Absent</option>
+                        <option value="excused" {% if row.record.status == 'excused' %}selected{% endif %}>Excused</option>
+                      </select>
+                    </label>
+                    <label>Reason<input name="reason" required></label>
+                    <button class="button button-secondary" type="submit">Save correction</button>
+                  </form>
+                {% else %}Start a session to edit{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">No students are registered yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

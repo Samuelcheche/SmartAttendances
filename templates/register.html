@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register | Smart Attendance System</title>
+<style>
+body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#202263;color:#0a0e16}.container{width:min(900px,calc(100% - 2rem));margin:2rem auto}.card{background:#fff;border:1px solid #d1d5db;border-radius:.5rem;padding:1.5rem;margin-bottom:1.5rem}h1,h2{color:#1e3a8a;margin-top:0}label{display:block;font-weight:600;margin:.8rem 0 .25rem}input,select{width:100%;padding:.65rem;border:1px solid #9ca3af;border-radius:.35rem;font:inherit;box-sizing:border-box}.button{display:inline-block;margin:.75rem .4rem .2rem 0;padding:.65rem 1rem;border:0;border-radius:.35rem;background:#1d4ed8;color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}.notice{padding:.75rem 1rem;border-left:4px solid #1d4ed8;background:#eff6ff;margin:.75rem 0}.notice-error{border-color:#b91c1c;background:#fef2f2}.notice-success{border-color:#15803d;background:#f0fdf4}.errorlist{color:#b91c1c;margin:.2rem 0;padding-left:1.25rem}small{color:#4b5563}
+</style>
+</head>
+<body>
+<main class="container">
+  <section class="card">
+    <h1>Create an account</h1>
+    <p>Register with any valid email address. Students can access their own attendance area. Lecturer and administrator access requests require approval.</p>
+    {% for message in messages %}
+      <div class="notice {% if message.tags == 'error' %}notice-error{% elif message.tags == 'success' %}notice-success{% endif %}" role="status">{{ message }}</div>
+    {% endfor %}
+    <form method="post" action="{% url 'register' %}">
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name == "registration_number" or field.name == "pin" %}
+          <div class="student-field">
+        {% endif %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+          {{ field.errors }}
+        {% if field.name == "registration_number" or field.name == "pin" %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <button class="button" type="submit">Create account</button>
+    </form>
+    <a href="{% url 'login' %}">Already registered? Sign in</a>
+  </section>
+</main>
+<script>
+const accountType=document.getElementById("id_account_type");
+const studentFields=document.querySelectorAll(".student-field");
+function updateRegistrationFields(){
+  const isStudent=accountType.value==="student";
+  studentFields.forEach(field=>{
+    field.hidden=!isStudent;
+    field.querySelector("input").disabled=!isStudent;
+  });
+}
+accountType.addEventListener("change",updateRegistrationFields);
+updateRegistrationFields();
+</script>
+</body>
+</html>

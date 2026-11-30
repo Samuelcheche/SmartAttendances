@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom kiosk | Smart Attendance System</title>
+<style>
+body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#0f172a;color:#111827}.kiosk-main{min-height:100vh;display:grid;place-items:center;padding:1.5rem;box-sizing:border-box}.kiosk-card{width:min(900px,100%);background:#fff;border-radius:.75rem;padding:2rem;box-sizing:border-box}h1,h2{color:#1e3a8a;margin-top:0}.notice{padding:.8rem 1rem;border-left:4px solid #1d4ed8;background:#eff6ff;margin:.75rem 0}.notice-error{border-color:#b91c1c;background:#fef2f2}.notice-success{border-color:#15803d;background:#f0fdf4}.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:1rem}label{display:block;font-weight:600;margin:.8rem 0 .25rem}input{width:100%;padding:.7rem;border:1px solid #9ca3af;border-radius:.35rem;font:inherit;box-sizing:border-box}.button{display:inline-block;margin:.8rem .35rem .2rem 0;padding:.7rem 1rem;border:1px solid #1d4ed8;border-radius:.35rem;background:#1d4ed8;color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}.button-secondary{background:#fff;color:#1e3a8a;border-color:#9ca3af}.button:disabled{opacity:.55;cursor:not-allowed}.muted{color:#4b5563}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="kiosk-main">
+  <section class="kiosk-card">
+    <h1>Classroom attendance kiosk</h1>
+    {% if active_session %}
+      <p class="notice"><strong>{{ active_session.unit_code }}: {{ active_session.unit_name }}</strong><br>{{ active_session.hall }} · Session started {{ active_session.started_at|date:"DATETIME_FORMAT" }}</p>
+      {% if user.is_authenticated and user.student_profile %}
+        <h2>Check in with your school ID</h2>
+        <p>Take a photo of your school ID or choose an existing photo. The image is checked for file type and size only, used for this submission, and discarded; your attendance record is saved.</p>
+        <form method="post" action="{% url 'check_in' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          <label for="id-photo">School ID photo (JPEG, PNG, WebP or HEIC; max 5 MB)</label>
+          <input id="id-photo" name="id_photo" type="file" accept="image/*" required>
+          <button id="take-photo" class="button button-secondary" type="button">Take photo</button>
+          <button id="upload-photo" class="button button-secondary" type="button">Choose from gallery</button>
+          <p id="photo-status" class="muted" role="status">No photo selected.</p>
+          <label for="pin">Personal PIN</label>
+          <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required>
+          <button class="button" type="submit">Submit attendance</button>
+        </form>
+        <script>
+        const idPhoto=document.getElementById("id-photo");
+        const photoStatus=document.getElementById("photo-status");
+        document.getElementById("take-photo").addEventListener("click",()=>{
+          idPhoto.setAttribute("capture","environment");
+          idPhoto.click();
+        });
+        document.getElementById("upload-photo").addEventListener("click",()=>{
+          idPhoto.removeAttribute("capture");
+          idPhoto.click();
+        });
+        idPhoto.addEventListener("change",()=>{
+          photoStatus.textContent=idPhoto.files.length
+            ?`Selected: ${idPhoto.files[0].name}`
+            :"No photo selected.";
+        });
+        </script>
+      {% elif user.is_authenticated %}
+        <p>Only signed-in student accounts can check in. Your account does not have student access.</p>
+      {% else %}
+        <h2>Student check-in</h2>
+        <p>Sign in with your student account to submit a school ID photo and check in as yourself.</p>
+        <a class="button" href="{% url 'login' %}">Student sign in</a>
+      {% endif %}
+    {% else %}
+      <p class="notice">There is no active attendance session. Ask your lecturer to start one.</p>
+    {% endif %}
+
+    {% for message in messages %}
+      <div class="notice {% if message.tags == 'error' %}notice-error{% elif message.tags == 'success' %}notice-success{% endif %}" role="status">{{ message }}</div>
+    {% endfor %}
+
+    {% if not user.is_authenticated %}
+      <section class="grid">
+      <div>
+        <h2>Need an account?</h2>
+        <p>Register as a student, lecturer, or administrator. Lecturer and administrator access require approval.</p>
+        <a class="button" href="{% url 'register' %}">Register</a>
+        <a class="button button-secondary" href="{% url 'login' %}">Sign in</a>
+      </div>
+      </section>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>

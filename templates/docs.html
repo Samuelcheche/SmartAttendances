@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project analysis | Smart Attendance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1d4ed8;--primary-dark:#1e3a8a;--ink:#111827;--muted:#4b5563;--line:#d1d5db;--surface:#fff;--background:#f3f4f6}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--background);color:var(--ink);line-height:1.7}.container{width:min(1100px,100% - 2rem);margin-inline:auto}.site-header{background:var(--surface);border-bottom:1px solid var(--line)}.header-inner{display:flex;align-items:center;justify-content:space-between;padding:1rem 0;gap:1rem;flex-wrap:wrap}.brand{font-weight:700;color:var(--primary-dark);text-decoration:none}.main-nav{display:flex;gap:1rem;flex-wrap:wrap}.main-nav a{color:var(--muted);text-decoration:none;font-weight:500}.page{padding:2rem 0 4rem}.card{background:var(--surface);border:1px solid var(--line);border-radius:.5rem;padding:2rem;margin-bottom:1.5rem}h1,h2,h3{color:var(--primary-dark);margin-top:0}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{padding:.7rem;border:1px solid var(--line);text-align:left}th{background:#e5e7eb}ul,ol{padding-left:1.5rem}.notice{padding:.9rem 1rem;border-left:4px solid var(--primary);background:#eff6ff;margin-bottom:1.25rem}.svg-box{border:1px solid var(--line);padding:1rem;background:#fff;overflow:auto}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{% url 'index' %}">Smart Attendance</a>
+    <nav class="main-nav">
+      <a href="{% url 'index' %}">Dashboard</a>
+      <a href="{% url 'docs' %}">Project analysis</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+    </nav>
+  </div>
+</header>
+
+<main class="container page">
+  <div class="card">
+    <h1>Feasibility analysis</h1>
+
+    <h2>Problem statement</h2>
+    <p>
+      QR-code attendance can be shared through messaging applications. An absent student may receive a code,
+      scan it remotely, or ask a present classmate to check in on their behalf. The proposed system removes
+      dependence on student phones and verifies physical presence at a classroom kiosk.
+    </p>
+
+    <h2>Technical feasibility</h2>
+    <p>
+      The current Django prototype uses HTML5, CSS3 and a SQLite database. Students sign in to their own
+      account, then use the classroom kiosk to upload or capture a school ID photo and enter their personal
+      PIN. The server checks the uploaded file's type signature and size; it does not verify that the image
+      depicts a genuine school ID. The image is discarded after the request, while the attendance record is
+      stored. Lecturer and administrator account requests require approval.
+    </p>
+
+    <h2>Economic feasibility</h2>
+    <p>
+      The main cost is a computer with a webcam at each lecture-hall entrance. The software uses open-source
+      components and does not require paid cloud services or API keys. RFID readers and fingerprint scanners
+      would add hardware, installation and maintenance costs.
+    </p>
+
+    <h2>Operational feasibility</h2>
+    <p>
+      Lecturers start and close sessions from a dashboard, which also shows the number of students marked present
+      or late in the active session. Students check in at the kiosk using their signed-in account; the system
+      records attendance only for that account. The interface uses clear instructions for classroom use.
+    </p>
+
+    <h2>Schedule feasibility</h2>
+    <p>
+      The project can be delivered in seven two-week sprints covering requirements, database and authentication,
+      kiosk verification, lecturer functions, student privacy functions, administration and final testing.
+    </p>
+
+    <h2>Legal feasibility</h2>
+    <p>
+      Biometric data is sensitive personal data under the Kenya Data Protection Act, 2019. The system obtains
+      explicit consent, explains the purpose, minimises collection, encrypts descriptors, limits access and allows
+      consent withdrawal.
+    </p>
+
+    <h2>Alternative comparison</h2>
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Fraud resistance</th><th>Cost</th><th>Speed</th><th>Privacy risk</th><th>Phone independence</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>QR code</td><td>Low</td><td>Low</td><td>High</td><td>Low</td><td>No</td></tr>
+        <tr><td>RFID or NFC card</td><td>Medium</td><td>Medium</td><td>High</td><td>Low</td><td>Yes</td></tr>
+        <tr><td>Fingerprint scanner</td><td>High</td><td>Medium</td><td>Medium</td><td>High</td><td>Yes</td></tr>
+        <tr><td>Face recognition</td><td>High</td><td>Low to medium</td><td>High</td><td>High</td><td>Yes</td></tr>
+        <tr><td>Bluetooth or Wi-Fi presence</td><td>Medium</td><td>Medium</td><td>High</td><td>Medium</td><td>Usually no</td></tr>
+        <tr><td>Manual roll call</td><td>Medium</td><td>Low</td><td>Low</td><td>Low</td><td>Yes</td></tr>
+        <tr><td>Recommended hybrid</td><td>High</td><td>Low to medium</td><td>High</td><td>Controlled</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Recommended solution</h2>
+    <p>
+      The current model is kiosk-based: a student uploads or captures a school ID photo, then verifies with
+      their account's PIN. Photo checks only validate the file signature and size; ID authenticity is not
+      verified. Photos are not retained, and lecturer corrections are available. Face recognition and liveness
+      detection are not implemented and would require a separately developed, privacy-reviewed service.
+    </p>
+  </div>
+
+  <div class="card">
+    <h1>Process model analysis</h1>
+
+    <table>
+      <thead><tr><th>Model</th><th>Strengths</th><th>Limitations</th><th>Suitability</th></tr></thead>
+      <tbody>
+        <tr><td>Waterfall</td><td>Clear stages and documentation</td><td>Late feedback; changes are costly</td><td>Low</td></tr>
+        <tr><td>Incremental</td><td>Delivers usable parts progressively</td><td>Requires stable architecture</td><td>Medium</td></tr>
+        <tr><td>Spiral</td><td>Strong risk analysis</td><td>Complex and expensive for a semester project</td><td>Medium</td></tr>
+        <tr><td>Agile Scrum</td><td>Fast feedback, iterative testing, adaptable priorities</td><td>Requires disciplined sprint planning</td><td>High</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Recommended model</h2>
+    <p>
+      Agile Scrum is recommended because attendance rules, privacy controls and verification accuracy need repeated
+      testing with lecturers and students. Each sprint produces a testable feature, while privacy and security are
+      reviewed continuously.
+    </p>
+
+    <h2>Sprint plan</h2>
+    <table>
+      <thead><tr><th>Sprint</th><th>Duration</th><th>Deliverable</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Weeks 1–2</td><td>Requirements, privacy assessment, architecture and database design</td></tr>
+        <tr><td>2</td><td>Weeks 3–4</td><td>Authentication, roles, CSRF protection and database implementation</td></tr>
+        <tr><td>3</td><td>Weeks 5–6</td><td>Kiosk face enrolment, liveness check, ID/PIN fallback and offline queue</td></tr>
+        <tr><td>4</td><td>Weeks 7–8</td><td>Lecturer sessions, live attendance, overrides and audit trail</td></tr>
+        <tr><td>5</td><td>Weeks 9–10</td><td>Student dashboard, consent management, disputes and reports</td></tr>
+        <tr><td>6</td><td>Weeks 11–12</td><td>Admin module, CSV import, exports and DPO privacy views</td></tr>
+        <tr><td>7</td><td>Weeks 13–14</td><td>Documentation, accessibility review, security testing and final demonstration</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h1>Requirements</h1>
+
+    <h2>Stakeholders</h2>
+    <ul>
+      <li>Students: check in, view attendance, manage consent and dispute errors.</li>
+      <li>Lecturers: open sessions, monitor attendance and correct exceptional cases.</li>
+      <li>Administrators and registry staff: manage academic and system records.</li>
+      <li>Data Protection Officer: oversee consent, retention, access and breach response.</li>
+      <li>University management: use attendance reports for academic monitoring.</li>
+      <li>Project assessor: evaluate analysis, implementation and privacy compliance.</li>
+    </ul>
+
+    <h2>Functional requirements</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Requirement</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td>FR01</td><td>The system shall authenticate users using email and a password.</td><td>Must</td></tr>
+        <tr><td>FR02</td><td>The system shall restrict pages and actions by role.</td><td>Must</td></tr>
+        <tr><td>FR03</td><td>The kiosk shall accept a school ID photo upload or camera capture and verify the signed-in student's PIN.</td><td>Must</td></tr>
+        <tr><td>FR04</td><td>The system shall bind check-ins to the authenticated student and discard the uploaded photo after the request.</td><td>Must</td></tr>
+        <tr><td>FR05</td><td>The system shall prevent more than one attendance record per student per session.</td><td>Must</td></tr>
+        <tr><td>FR06</td><td>The system shall mark check-ins after the configured late limit as late.</td><td>Must</td></tr>
+        <tr><td>FR07</td><td>Lecturers shall manually override attendance only with a recorded reason.</td><td>Must</td></tr>
+        <tr><td>FR08</td><td>Students shall give, view and withdraw biometric consent.</td><td>Must</td></tr>
+        <tr><td>FR09</td><td>Students shall submit disputes for incorrect attendance records.</td><td>Must</td></tr>
+        <tr><td>FR10</td><td>Administrators shall manage students, lecturers, units, halls, timetable and devices.</td><td>Must</td></tr>
+        <tr><td>FR11</td><td>The system shall produce attendance reports and CSV exports.</td><td>Must</td></tr>
+        <tr><td>FR12</td><td>The kiosk shall queue check-ins offline and synchronise them later.</td><td>Should</td></tr>
+        <tr><td>FR13</td><td>The system shall flag unusually rapid device check-ins.</td><td>Should</td></tr>
+        <tr><td>FR14</td><td>The system shall support bulk student import through CSV.</td><td>Could</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Non-functional requirements</h2>
+    <ul>
+      <li>Performance: a kiosk check-in should complete within three seconds under normal local-network conditions.</li>
+      <li>Security: passwords must be hashed; database queries must use prepared statements; forms must use CSRF tokens.</li>
+      <li>Privacy: biometric descriptors must be encrypted and photographs must not be stored.</li>
+      <li>Usability: kiosk controls must be large, clearly labelled and usable without a phone.</li>
+      <li>Availability: the kiosk must continue operating during short network interruptions through local queueing.</li>
+      <li>Accuracy: face verification should achieve at least 90 percent correct acceptance in controlled demonstration conditions.</li>
+    </ul>
+
+    <h2>Use case diagram</h2>
+    <div class="svg-box">
+      <svg viewBox="0 0 700 360" role="img" aria-label="Use case diagram">
+        <text x="20" y="35" font-size="16" font-weight="700">Actors</text>
+        <circle cx="70" cy="100" r="18" fill="#1d4ed8"/>
+        <text x="45" y="140">Student</text>
+        <circle cx="70" cy="220" r="18" fill="#1d4ed8"/>
+        <text x="40" y="260">Lecturer</text>
+        <circle cx="70" cy="310" r="18" fill="#1d4ed8"/>
+        <text x="35" y="350">Admin/DPO</text>
+
+        <ellipse cx="400" cy="80" rx="115" ry="28" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="315" y="85">Check in by face</text>
+
+        <ellipse cx="400" cy="140" rx="135" ry="28" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="295" y="145">Check in by ID and PIN</text>
+
+        <ellipse cx="400" cy="200" rx="120" ry="28" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="305" y="205">Manage consent</text>
+
+        <ellipse cx="400" cy="260" rx="125" ry="28" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="305" y="265">Start or close session</text>
+
+        <ellipse cx="400" cy="320" rx="125" ry="28" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="305" y="325">Override attendance</text>
+
+        <line x1="88" y1="100" x2="285" y2="80" stroke="#4b5563"/>
+        <line x1="88" y1="100" x2="265" y2="140" stroke="#4b5563"/>
+        <line x1="88" y1="100" x2="280" y2="200" stroke="#4b5563"/>
+        <line x1="88" y1="220" x2="275" y2="260" stroke="#4b5563"/>
+        <line x1="88" y1="220" x2="275" y2="320" stroke="#4b5563"/>
+        <line x1="88" y1="310" x2="275" y2="320" stroke="#4b5563"/>
+      </svg>
+    </div>
+
+    <h2>Sample user story</h2>
+    <p><strong>As a student,</strong> I want to check in without using my phone so that I can prove I attended class.</p>
+    <p><strong>Acceptance criteria:</strong></p>
+    <ul>
+      <li>Given an open session, when I sign in and enter my own valid PIN, then my attendance is recorded once for my account.</li>
+      <li>Given I enter an invalid PIN or there is no open session, then my attendance is not recorded.</li>
+      <li>Given I have already checked in, when I try again, then the system shows a duplicate-check-in message.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h1>Privacy and ethics</h1>
+
+    <h2>Data inventory</h2>
+    <table>
+      <thead><tr><th>Data</th><th>Purpose</th><th>Lawful basis</th><th>Retention</th></tr></thead>
+      <tbody>
+        <tr><td>Name, email, registration number</td><td>Identify and authenticate students</td><td>Legitimate educational interest</td><td>Duration of enrolment plus statutory record period</td></tr>
+        <tr><td>Attendance records</td><td>Prove lecture attendance</td><td>Legitimate educational interest</td><td>Academic year plus two years</td></tr>
+        <tr><td>School ID photo</td><td>Temporary file-signature and size check during kiosk check-in</td><td>Not retained</td><td>Discarded after the check-in request</td></tr>
+        <tr><td>Consent records</td><td>Demonstrate lawful processing</td><td>Legal obligation</td><td>Seven years</td></tr>
+        <tr><td>Disputes and audit logs</td><td>Investigate errors and misuse</td><td>Legitimate interest</td><td>Two years</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Consent flow</h2>
+    <p>
+      A student first sees a plain-language explanation of face verification, the data collected, the purpose,
+      retention period and the alternative ID-plus-PIN method. Consent is recorded with a timestamp and consent
+      version. The student may withdraw consent at any time; face templates are deactivated immediately.
+    </p>
+
+    <h2>Data minimisation and security</h2>
+    <ul>
+      <li>School ID photos are uploaded for the check-in request, checked only for file signature and size, then discarded; they are not saved.</li>
+      <li>Face matching and biometric descriptor storage are not implemented in this prototype.</li>
+      <li>Database access uses prepared statements and least-privilege roles.</li>
+      <li>Only authorised administrators and the DPO can inspect privacy-related records.</li>
+      <li>All manual corrections and privacy actions are written to the audit log.</li>
+    </ul>
+
+    <h2>Breach response plan</h2>
+    <ol>
+      <li>Contain the incident by disabling affected accounts, devices or database access.</li>
+      <li>Assess the scope, data categories and affected people.</li>
+      <li>Notify the Data Protection Officer and university leadership.</li>
+      <li>Notify affected students and the Office of the Data Protection Commissioner where legally required.</li>
+      <li>Correct the vulnerability and document remedial actions.</li>
+    </ol>
+
+    <h2>Data Protection Impact Assessment</h2>
+    <p>
+      <strong>Risk:</strong> face recognition may misidentify a student or exclude students who cannot or do not
+      wish to use biometrics. <strong>Mitigation:</strong> the ID-plus-PIN fallback is always available, lecturer
+      override is auditable, descriptors are encrypted, consent is voluntary and no images are retained.
+    </p>
+
+    <h2>Check-in sequence diagram</h2>
+    <div class="svg-box">
+      <svg viewBox="0 0 760 330" role="img" aria-label="Check-in sequence diagram">
+        <text x="40" y="35" font-weight="700">Student</text>
+        <text x="250" y="35" font-weight="700">Kiosk</text>
+        <text x="470" y="35" font-weight="700">Attendance service</text>
+        <text x="640" y="35" font-weight="700">Attendance database</text>
+
+        <line x1="70" y1="50" x2="70" y2="310" stroke="#9ca3af"/>
+        <line x1="290" y1="50" x2="290" y2="310" stroke="#9ca3af"/>
+        <line x1="520" y1="50" x2="520" y2="310" stroke="#9ca3af"/>
+        <line x1="680" y1="50" x2="680" y2="310" stroke="#9ca3af"/>
+
+        <line x1="70" y1="85" x2="290" y2="85" stroke="#1d4ed8" marker-end="url(#arrow)"/>
+        <text x="90" y="78">Upload ID photo and enter PIN</text>
+
+        <line x1="290" y1="120" x2="520" y2="120" stroke="#1d4ed8" marker-end="url(#arrow)"/>
+        <text x="305" y="113">Check file and PIN</text>
+
+        <line x1="520" y1="155" x2="520" y2="185" stroke="#1d4ed8"/>
+        <text x="430" y="175">Bind to signed-in student</text>
+
+        <line x1="520" y1="215" x2="680" y2="215" stroke="#1d4ed8" marker-end="url(#arrow)"/>
+        <text x="530" y="208">Save attendance</text>
+
+        <line x1="680" y1="250" x2="290" y2="250" stroke="#15803d" marker-end="url(#arrow)"/>
+        <text x="330" y="243">Confirmation</text>
+
+        <line x1="290" y1="285" x2="70" y2="285" stroke="#15803d" marker-end="url(#arrow)"/>
+        <text x="95" y="278">Show success or failure</text>
+
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#1d4ed8"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+  </div>
+</main>
+</body>
+</html>

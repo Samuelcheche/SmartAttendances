@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | Smart Attendance System</title>
+<style>
+:root{--primary:#1d4ed8;--primary-dark:#1e3a8a;--ink:#111827;--muted:#4b5563;--line:#d1d5db;--surface:#fff;--background:#f3f4f6;--success:#15803d;--warning:#b45309;--danger:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--background);color:var(--ink);line-height:1.6}.container{width:min(1100px,100% - 2rem);margin-inline:auto}.site-header{background:var(--surface);border-bottom:1px solid var(--line)}.header-inner{display:flex;align-items:center;justify-content:space-between;padding:1rem 0;gap:1rem}.brand{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;color:var(--primary-dark);text-decoration:none}.page{padding:3rem 0}.card{background:var(--surface);border:1px solid var(--line);border-radius:.5rem;padding:1.5rem}.login-card{max-width:430px;margin-inline:auto}h1,h2{color:var(--primary-dark);margin-top:0}label{display:block;font-weight:600;margin:.9rem 0 .35rem}input{width:100%;padding:.7rem;border:1px solid var(--line);border-radius:.35rem;font:inherit}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}.button{display:inline-block;margin-top:1.25rem;padding:.7rem 1.2rem;border:0;border-radius:.35rem;background:var(--primary);color:#fff;font:inherit;font-weight:600;cursor:pointer}.button:hover{background:var(--primary-dark)}.notice{padding:.85rem 1rem;border-left:4px solid var(--primary);background:#eff6ff;margin-bottom:1rem}.notice-error{border-color:var(--danger);background:#fef2f2}.notice-success{border-color:var(--success);background:#f0fdf4}.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{% url 'login' %}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21V12h6v9"/></svg>
+      Smart Attendance
+    </a>
+  </div>
+</header>
+
+<main class="container page">
+  <div class="card login-card">
+    <h1>Sign in</h1>
+    <p class="muted">Use your registered email address to access the attendance system.</p>
+
+    {% for message in messages %}
+      <div class="notice {% if message.tags == 'error' %}notice-error{% elif message.tags == 'success' %}notice-success{% endif %}" role="status">{{ message }}</div>
+    {% endfor %}
+
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+
+      <label for="email">Email address</label>
+      <input id="email" type="email"  name="email" autocomplete="username" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" autocomplete="current-password" required>
+
+      <button class="button" type="submit">Sign in</button>
+    </form>
+
+    <p class="muted">New user? <a href="{% url 'register' %}">Create an account</a>.</p>
+  </div>
+</main>
+</body>
+</html>
