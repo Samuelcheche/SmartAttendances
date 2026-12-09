@@ -1,5 +1,4 @@
 from django import forms
-from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -24,13 +23,6 @@ class StudentRegistrationForm(forms.Form):
     email = forms.CharField(max_length=150, label="Email or sign-in ID")
     registration_number = forms.CharField(
         max_length=32, label="Registration number", required=False
-    )
-    pin = forms.CharField(
-        min_length=4,
-        max_length=6,
-        validators=[RegexValidator(r"^\d{4,6}$", "Enter a 4 to 6 digit PIN.")],
-        widget=forms.PasswordInput,
-        required=False,
     )
     password = forms.CharField(
         min_length=8,
@@ -71,11 +63,6 @@ class StudentRegistrationForm(forms.Form):
                 self.add_error(
                     "registration_number", "This field is required for students."
                 )
-            if not cleaned_data.get("pin"):
-                self.add_error("pin", "This field is required for students.")
-        elif account_type in {"lecturer", "admin"}:
-            cleaned_data["pin"] = ""
-
         password = cleaned_data.get("password")
         confirm_password = cleaned_data.get("confirm_password")
         if password and confirm_password and password != confirm_password:
@@ -109,7 +96,6 @@ class StudentRegistrationForm(forms.Form):
             StudentProfile.objects.create(
                 user=user,
                 registration_number=self.cleaned_data["registration_number"],
-                pin_hash=make_password(self.cleaned_data["pin"]),
             )
         elif self.cleaned_data["account_type"] == "lecturer":
             LecturerProfile.objects.create(user=user)

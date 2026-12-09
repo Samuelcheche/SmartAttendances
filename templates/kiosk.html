@@ -15,24 +15,24 @@ body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#0f172a;color:#11182
     {% if active_session %}
       <p class="notice"><strong>{{ active_session.unit_code }}: {{ active_session.unit_name }}</strong><br>{{ active_session.hall }} · Session started {{ active_session.started_at|date:"DATETIME_FORMAT" }}</p>
       {% if user.is_authenticated and user.student_profile %}
-        <h2>Check in with your school ID</h2>
-        <p>Take a photo of your school ID or choose an existing photo. The image is checked for file type and size only, used for this submission, and discarded; your attendance record is saved.</p>
+        <h2>Check in with a face photo</h2>
+        <p>Capture a face photo and enter your registration number. The number must match your signed-in student account. Photos are checked for file type and size only, used for this submission, and discarded; face recognition is not performed.</p>
         <form method="post" action="{% url 'check_in' %}" enctype="multipart/form-data">
           {% csrf_token %}
-          <label for="id-photo">School ID photo (JPEG, PNG, WebP or HEIC; max 5 MB)</label>
-          <input id="id-photo" name="id_photo" type="file" accept="image/*" required>
+          <label for="id-photo">Face photo (JPEG, PNG, WebP or HEIC; max 5 MB)</label>
+          <input id="id-photo" name="id_photo" type="file" accept="image/*" capture="user" required>
           <button id="take-photo" class="button button-secondary" type="button">Take photo</button>
           <button id="upload-photo" class="button button-secondary" type="button">Choose from gallery</button>
           <p id="photo-status" class="muted" role="status">No photo selected.</p>
-          <label for="pin">Personal PIN</label>
-          <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required>
+          <label for="registration-number">Registration number</label>
+          <input id="registration-number" name="registration_number" type="text" maxlength="32" autocomplete="off" required>
           <button class="button" type="submit">Submit attendance</button>
         </form>
         <script>
         const idPhoto=document.getElementById("id-photo");
         const photoStatus=document.getElementById("photo-status");
         document.getElementById("take-photo").addEventListener("click",()=>{
-          idPhoto.setAttribute("capture","environment");
+          idPhoto.setAttribute("capture","user");
           idPhoto.click();
         });
         document.getElementById("upload-photo").addEventListener("click",()=>{
@@ -49,7 +49,7 @@ body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#0f172a;color:#11182
         <p>Only signed-in student accounts can check in. Your account does not have student access.</p>
       {% else %}
         <h2>Student check-in</h2>
-        <p>Sign in with your student account to submit a school ID photo and check in as yourself.</p>
+        <p>Sign in with your student account to submit a face photo and check in as yourself.</p>
         <a class="button" href="{% url 'login' %}">Student sign in</a>
       {% endif %}
     {% else %}

@@ -4,7 +4,6 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.auth.hashers import check_password
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
@@ -185,10 +184,18 @@ def student(request):
     active_session = AttendanceSession.objects.filter(
         closed_at__isnull=True
     ).order_by("-started_at").first()
+    active_record = (
+        records.filter(session=active_session).first() if active_session else None
+    )
     return render(
         request,
         "student.html",
-        {"profile": profile, "records": records, "active_session": active_session},
+        {
+            "profile": profile,
+            "records": records,
+            "active_session": active_session,
+            "active_record": active_record,
+        },
     )
 
 
@@ -227,33 +234,32 @@ def submit_dispute(request, record_id):
 
 @login_required
 @user_passes_test(_is_student)
-def check_in(request):
+def check_in(request, return_to="kiosk"):
     if request.method != "POST":
-        return redirect("kiosk")
+        return redirect(return_to)
 
     profile = request.user.student_profile
+    registration_number = request.POST.get("registration_number", "").strip()
+    if registration_number.casefold() != profile.registration_number.casefold():
+        messages.error(
+            request, "Registration number does not match your signed-in account."
+        )
+        return redirect(return_to)
+
     photo = request.FILES.get("id_photo")
     if photo is None or not _is_valid_id_photo(photo):
         messages.error(
             request,
-            "Upload a valid school ID photo (JPEG, PNG, WebP or HEIC) no larger than 5 MB.",
+            "Upload a valid face photo (JPEG, PNG, WebP or HEIC) no larger than 5 MB.",
         )
-        return redirect("kiosk")
-
-    pin = request.POST.get("pin", "")
-    if not (pin.isdigit() and 4 <= len(pin) <= 6):
-        messages.error(request, "PIN is incorrect.")
-        return redirect("kiosk")
-    if not check_password(pin, profile.pin_hash):
-        messages.error(request, "PIN is incorrect.")
-        return redirect("kiosk")
+        return redirect(return_to)
 
     active_session = AttendanceSession.objects.filter(closed_at__isnull=True).order_by(
         "-started_at"
     ).first()
     if active_session is None:
         messages.error(request, "There is no open attendance session.")
-        return redirect("kiosk")
+        return redirect(return_to)
 
     now = timezone.now()
     local_time = timezone.localtime(now).replace(tzinfo=None).time()
@@ -268,14 +274,14 @@ def check_in(request):
                 session=active_session,
                 student=request.user,
                 status=status,
-                method=AttendanceRecord.ID_PIN,
+                method=AttendanceRecord.FACE_REG,
                 marked_at=now,
             )
     except IntegrityError:
         messages.error(request, "You have already been marked for this session.")
     else:
         messages.success(request, "Your attendance has been received.")
-    return redirect("kiosk")
+    return redirect(return_to)
 
 
 @login_required

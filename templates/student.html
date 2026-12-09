@@ -31,8 +31,19 @@ body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#f3f4f6;color:#11182
     <h2>Mark your attendance</h2>
     {% if active_session %}
       <p class="notice">{{ active_session.unit_code }}: {{ active_session.unit_name }} · {{ active_session.hall }}</p>
-      <p>Check in with a photo of your school ID and your personal PIN. Attendance is recorded only for your signed-in account.</p>
-      <a class="button" href="{% url 'kiosk' %}">Open attendance kiosk</a>
+      {% if active_record %}
+        <p class="notice notice-success">Your attendance is recorded as {{ active_record.get_status_display }}.</p>
+      {% else %}
+        <p>Capture a face photo and enter your registration number. Your registration number must match your signed-in student account. Photos are checked for file type and size only, are not saved, and are not used for face recognition.</p>
+        <form method="post" action="{% url 'student_check_in' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          <label for="student-face-photo">Face photo (JPEG, PNG, WebP or HEIC; max 5 MB)</label>
+          <input id="student-face-photo" name="id_photo" type="file" accept="image/*" capture="user" required>
+          <label for="student-registration-number">Registration number</label>
+          <input id="student-registration-number" name="registration_number" type="text" maxlength="32" autocomplete="off" required>
+          <button class="button" type="submit">Submit attendance</button>
+        </form>
+      {% endif %}
     {% else %}
       <p class="notice">There is no active attendance session. Ask your lecturer to start one.</p>
     {% endif %}

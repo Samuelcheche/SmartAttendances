@@ -20,6 +20,12 @@ urlpatterns = [
         name="override_attendance",
     ),
     path("student/", views.student, name="student"),
+    path(
+        "student/attendance/check-in/",
+        views.check_in,
+        {"return_to": "student"},
+        name="student_check_in",
+    ),
     path("student/consent/", views.update_consent, name="update_consent"),
     path(
         "student/attendance/<int:record_id>/dispute/",

@@ -11,7 +11,6 @@ class StudentProfile(models.Model):
         related_name="student_profile",
     )
     registration_number = models.CharField(max_length=32, unique=True)
-    pin_hash = models.CharField(max_length=128)
     biometric_consent = models.BooleanField(default=False)
     consent_updated_at = models.DateTimeField(default=timezone.now)
 
@@ -73,10 +72,12 @@ class AttendanceRecord(models.Model):
         (EXCUSED, "Excused"),
     ]
 
+    FACE_REG = "face_reg"
     ID_PIN = "id_pin"
     MANUAL = "manual"
     METHOD_CHOICES = [
-        (ID_PIN, "Student ID and PIN"),
+        (FACE_REG, "Face photo and registration number"),
+        (ID_PIN, "Legacy student ID and PIN"),
         (MANUAL, "Lecturer correction"),
     ]
 

@@ -36,7 +36,7 @@
   <div class="card">
     <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
     <p class="notice">
-      Students check in from their own student page using their personal PIN. Attendance is recorded only for the signed-in account.
+      Students check in from their own student page with a face photo and registration number matching their signed-in account.
     </p>
     <p>Signed in as {{ user.email|default:user.username }}{% if user.student_profile %} (student){% elif user.is_superuser %} (administrator){% elif user.is_staff %} (lecturer){% elif user.lecturer_profile %} (lecturer access pending){% elif user.admin_profile %} (administrator access pending){% endif %}.</p>
   </div>

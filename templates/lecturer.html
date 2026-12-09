@@ -29,6 +29,7 @@ body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#f3f4f6;color:#11182
     <h1>Lecturer dashboard</h1>
     {% if active_session %}
       <p class="notice">Session open: {{ active_session.unit_code }} — {{ active_session.unit_name }} · {{ active_session.hall }}</p>
+      <p>Students can now check in from their student page using a face photo and their registration number.</p>
       <form method="post" action="{% url 'close_session' %}">{% csrf_token %}<button class="button button-secondary" type="submit">Close attendance</button></form>
     {% else %}
       <p class="notice">No attendance session is currently open.</p>

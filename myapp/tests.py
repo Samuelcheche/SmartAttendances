@@ -1,5 +1,4 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.hashers import make_password
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
@@ -23,7 +22,6 @@ class StudentAccountTests(TestCase):
             "name": "Amina Wanjiru",
             "email": "amina@example.edu",
             "registration_number": "CS/001/2026",
-            "pin": "4821",
         }
 
         for password in ("OnlyLetters!", "12345678"):
@@ -47,25 +45,27 @@ class StudentAccountTests(TestCase):
         self.assertNotContains(response, "getUserMedia")
         self.assertNotContains(response, "Capture photo")
 
-    def test_registration_creates_account_and_logs_in(self):
-        response = self.client.post(
-            reverse("register"),
-            {
-                "name": "Amina Wanjiru",
-                "email": "amina@example.edu",
-                "registration_number": "CS/001/2026",
-                "pin": "4821",
-                "password": "Strong-Uncommon-Pass-728!",
-                "confirm_password": "Strong-Uncommon-Pass-728!",
-            },
-        )
+    def test_registration_creates_account_without_pin_and_logs_in(self):
+        registration_data = {
+            "name": "Amina Wanjiru",
+            "email": "amina@example.edu",
+            "registration_number": "CS/001/2026",
+            "password": "Strong-Uncommon-Pass-728!",
+            "confirm_password": "Strong-Uncommon-Pass-728!",
+        }
+        response = self.client.post(reverse("register"), registration_data)
 
         self.assertRedirects(response, reverse("student"))
         user = User.objects.get(email="amina@example.edu")
         self.assertTrue(user.check_password("Strong-Uncommon-Pass-728!"))
         self.assertEqual(user.student_profile.registration_number, "CS/001/2026")
-        self.assertNotEqual(user.student_profile.pin_hash, "4821")
         self.assertEqual(self.client.get(reverse("student")).status_code, 200)
+
+    def test_registration_page_does_not_show_pin_field(self):
+        response = self.client.get(reverse("register"))
+
+        self.assertNotContains(response, "PIN")
+        self.assertNotContains(response, 'name="pin"')
 
     def test_registration_and_login_accept_non_email_sign_in_id(self):
         self.assertNotContains(self.client.get(reverse("register")), 'type="email"')
@@ -77,7 +77,6 @@ class StudentAccountTests(TestCase):
                 "name": "Amina Wanjiru",
                 "email": "student-id",
                 "registration_number": "CS/006/2026",
-                "pin": "4821",
                 "password": "Strong-Uncommon-Pass-728!",
                 "confirm_password": "Strong-Uncommon-Pass-728!",
             },
@@ -146,7 +145,6 @@ class StudentAccountTests(TestCase):
                 "name": "Existing User",
                 "email": "EXISTING@example.edu",
                 "registration_number": "CS/002/2026",
-                "pin": "1234",
                 "password": "Another-Strong-Password-728!",
                 "confirm_password": "Another-Strong-Password-728!",
             },
@@ -164,7 +162,6 @@ class StudentAccountTests(TestCase):
         StudentProfile.objects.create(
             user=user,
             registration_number="CS/003/2026",
-            pin_hash=make_password("1234"),
         )
 
         response = self.client.get(reverse("index"))
@@ -213,7 +210,6 @@ class StudentAccountTests(TestCase):
         StudentProfile.objects.create(
             user=user,
             registration_number="CS/005/2026",
-            pin_hash=make_password("1234"),
         )
         self.client.force_login(user)
 
@@ -239,27 +235,32 @@ class KioskAttendanceTests(TestCase):
         StudentProfile.objects.create(
             user=self.user,
             registration_number="CS/004/2026",
-            pin_hash=make_password("4821"),
         )
         self.client.force_login(self.user)
         self.session = AttendanceSession.objects.create(started_at=timezone.now())
 
-    def school_id_photo(self, contents=b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01"):
+    def face_photo(self, contents=b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01"):
         return SimpleUploadedFile(
-            "school-id.jpg", contents, content_type="image/jpeg"
+            "face.jpg", contents, content_type="image/jpeg"
         )
 
-    def test_valid_id_and_pin_records_one_attendance(self):
+    def test_valid_face_photo_and_registration_number_records_one_attendance(self):
         response = self.client.post(
             reverse("check_in"),
-            {"pin": "4821", "id_photo": self.school_id_photo()},
+            {
+                "registration_number": "CS/004/2026",
+                "id_photo": self.face_photo(),
+            },
         )
         self.assertRedirects(response, reverse("kiosk"))
         self.assertEqual(AttendanceRecord.objects.filter(session=self.session).count(), 1)
 
         duplicate_response = self.client.post(
             reverse("check_in"),
-            {"pin": "4821", "id_photo": self.school_id_photo()},
+            {
+                "registration_number": "CS/004/2026",
+                "id_photo": self.face_photo(),
+            },
         )
         self.assertRedirects(duplicate_response, reverse("kiosk"))
         self.assertEqual(AttendanceRecord.objects.filter(session=self.session).count(), 1)
@@ -273,30 +274,35 @@ class KioskAttendanceTests(TestCase):
         StudentProfile.objects.create(
             user=other_user,
             registration_number="CS/999/2026",
-            pin_hash=make_password("5678"),
         )
 
         self.client.post(
             reverse("check_in"),
             {
-                "registration_number": "CS/999/2026",
-                "pin": "4821",
-                "id_photo": self.school_id_photo(),
+                "registration_number": "CS/004/2026",
+                "id_photo": self.face_photo(),
             },
         )
 
         record = AttendanceRecord.objects.get(session=self.session)
         self.assertEqual(record.student, self.user)
 
-    def test_invalid_pin_does_not_record_attendance(self):
-        self.client.post(
+    def test_registration_number_must_match_signed_in_student(self):
+        response = self.client.post(
             reverse("check_in"),
-            {"pin": "0000", "id_photo": self.school_id_photo()},
+            {
+                "registration_number": " CS/999/2026 ",
+                "id_photo": self.face_photo(),
+            },
         )
+
+        self.assertRedirects(response, reverse("kiosk"))
         self.assertFalse(AttendanceRecord.objects.exists())
 
     def test_check_in_requires_a_valid_photo(self):
-        response = self.client.post(reverse("check_in"), {"pin": "4821"})
+        response = self.client.post(
+            reverse("check_in"), {"registration_number": "CS/004/2026"}
+        )
 
         self.assertRedirects(response, reverse("kiosk"))
         self.assertFalse(AttendanceRecord.objects.exists())
@@ -304,8 +310,8 @@ class KioskAttendanceTests(TestCase):
         response = self.client.post(
             reverse("check_in"),
             {
-                "pin": "4821",
-                "id_photo": self.school_id_photo(b"not an image"),
+                "registration_number": "CS/004/2026",
+                "id_photo": self.face_photo(b"not an image"),
             },
         )
 
@@ -318,7 +324,10 @@ class KioskAttendanceTests(TestCase):
 
         self.client.post(
             reverse("check_in"),
-            {"pin": "4821", "id_photo": self.school_id_photo()},
+            {
+                "registration_number": "CS/004/2026",
+                "id_photo": self.face_photo(),
+            },
         )
         self.assertFalse(AttendanceRecord.objects.exists())
 
@@ -327,7 +336,7 @@ class KioskAttendanceTests(TestCase):
             session=self.session,
             student=self.user,
             status=AttendanceRecord.PRESENT,
-            method=AttendanceRecord.ID_PIN,
+            method=AttendanceRecord.FACE_REG,
         )
         lecturer_user = User.objects.create_user(
             username="lecturer@example.edu",
@@ -341,3 +350,47 @@ class KioskAttendanceTests(TestCase):
 
         self.assertEqual(response.context["attendance_count"], 1)
         self.assertContains(response, "Students present (on time or late): 1")
+
+    def test_lecturer_can_start_session_for_student_page_check_in(self):
+        lecturer_user = User.objects.create_user(
+            username="lecturer@example.edu",
+            email="lecturer@example.edu",
+            password="Strong-Uncommon-Pass-728!",
+            is_staff=True,
+        )
+        self.client.force_login(lecturer_user)
+
+        response = self.client.post(
+            reverse("start_session"),
+            {
+                "unit_code": "CSC202",
+                "unit_name": "Algorithms",
+                "hall": "Lecture Hall B",
+            },
+        )
+        self.assertRedirects(response, reverse("lecturer"))
+        active_session = AttendanceSession.objects.get(closed_at__isnull=True)
+        lecturer_page = self.client.get(reverse("lecturer"))
+        self.assertContains(lecturer_page, "Students can now check in")
+
+        self.client.force_login(self.user)
+        student_page = self.client.get(reverse("student"))
+        self.assertContains(student_page, "CSC202: Algorithms")
+        self.assertContains(student_page, 'name="registration_number"')
+        self.assertContains(student_page, 'capture="user"')
+
+        response = self.client.post(
+            reverse("student_check_in"),
+            {
+                "registration_number": "CS/004/2026",
+                "id_photo": self.face_photo(),
+            },
+        )
+
+        self.assertRedirects(response, reverse("student"))
+        self.assertTrue(
+            AttendanceRecord.objects.filter(
+                session=active_session, student=self.user
+            ).exists()
+        )
+        self.assertContains(self.client.get(reverse("student")), "recorded as")

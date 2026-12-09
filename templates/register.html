@@ -19,14 +19,14 @@ body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#202263;color:#0a0e1
     <form method="post" action="{% url 'register' %}">
       {% csrf_token %}
       {% for field in form %}
-        {% if field.name == "registration_number" or field.name == "pin" %}
+        {% if field.name == "registration_number" %}
           <div class="student-field">
         {% endif %}
           <label for="{{ field.id_for_label }}">{{ field.label }}</label>
           {{ field }}
           {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
           {{ field.errors }}
-        {% if field.name == "registration_number" or field.name == "pin" %}
+        {% if field.name == "registration_number" %}
           </div>
         {% endif %}
       {% endfor %}

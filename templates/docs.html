@@ -36,10 +36,11 @@
     <h2>Technical feasibility</h2>
     <p>
       The current Django prototype uses HTML5, CSS3 and a SQLite database. Students sign in to their own
-      account, then use the classroom kiosk to upload or capture a school ID photo and enter their personal
-      PIN. The server checks the uploaded file's type signature and size; it does not verify that the image
-      depicts a genuine school ID. The image is discarded after the request, while the attendance record is
-      stored. Lecturer and administrator account requests require approval.
+      account, then use their student page or the classroom kiosk to capture a face photo and enter their
+      registration number. The server checks that the registration number matches the signed-in student and
+      checks the image file's type signature and size; it does not detect or recognize faces. The image is
+      discarded after the request, while the attendance record is stored. Lecturer and administrator account
+      requests require approval.
     </p>
 
     <h2>Economic feasibility</h2>
@@ -65,8 +66,8 @@
     <h2>Legal feasibility</h2>
     <p>
       Biometric data is sensitive personal data under the Kenya Data Protection Act, 2019. The system obtains
-      explicit consent, explains the purpose, minimises collection, encrypts descriptors, limits access and allows
-      consent withdrawal.
+      clear information, minimises collection, avoids retaining face images or creating face descriptors, and
+      allows students to update their recorded consent preference.
     </p>
 
     <h2>Alternative comparison</h2>
@@ -87,10 +88,10 @@
 
     <h2>Recommended solution</h2>
     <p>
-      The current model is kiosk-based: a student uploads or captures a school ID photo, then verifies with
-      their account's PIN. Photo checks only validate the file signature and size; ID authenticity is not
-      verified. Photos are not retained, and lecturer corrections are available. Face recognition and liveness
-      detection are not implemented and would require a separately developed, privacy-reviewed service.
+      Students can check in from their student page or the kiosk by capturing a face photo and entering their
+      registration number. The number is matched to the signed-in account; the photo is only checked for file
+      type and size, then discarded. Face recognition and liveness detection are not implemented and would
+      require a separately developed, privacy-reviewed service.
     </p>
   </div>
 
@@ -148,8 +149,8 @@
       <tbody>
         <tr><td>FR01</td><td>The system shall authenticate users using a unique sign-in ID and password; sign-in IDs do not need to be email-formatted.</td><td>Must</td></tr>
         <tr><td>FR02</td><td>The system shall restrict pages and actions by role.</td><td>Must</td></tr>
-        <tr><td>FR03</td><td>The kiosk shall accept a school ID photo upload or camera capture and verify the signed-in student's PIN.</td><td>Must</td></tr>
-        <tr><td>FR04</td><td>The system shall bind check-ins to the authenticated student and discard the uploaded photo after the request.</td><td>Must</td></tr>
+        <tr><td>FR03</td><td>The student page and kiosk shall accept a face photo and registration number for check-in.</td><td>Must</td></tr>
+        <tr><td>FR04</td><td>The system shall match the entered registration number to the authenticated student and discard the photo after the request.</td><td>Must</td></tr>
         <tr><td>FR05</td><td>The system shall prevent more than one attendance record per student per session.</td><td>Must</td></tr>
         <tr><td>FR06</td><td>The system shall mark check-ins after the configured late limit as late.</td><td>Must</td></tr>
         <tr><td>FR07</td><td>Lecturers shall manually override attendance only with a recorded reason.</td><td>Must</td></tr>
@@ -188,7 +189,7 @@
         <text x="315" y="85">Check in by face</text>
 
         <ellipse cx="400" cy="140" rx="135" ry="28" fill="#eff6ff" stroke="#1d4ed8"/>
-        <text x="295" y="145">Check in by ID and PIN</text>
+        <text x="295" y="145">Enter registration number</text>
 
         <ellipse cx="400" cy="200" rx="120" ry="28" fill="#eff6ff" stroke="#1d4ed8"/>
         <text x="305" y="205">Manage consent</text>
@@ -209,11 +210,11 @@
     </div>
 
     <h2>Sample user story</h2>
-    <p><strong>As a student,</strong> I want to check in without using my phone so that I can prove I attended class.</p>
+    <p><strong>As a student,</strong> I want to check in from my student page so that I can record my attendance when a lecturer opens a session.</p>
     <p><strong>Acceptance criteria:</strong></p>
     <ul>
-      <li>Given an open session, when I sign in and enter my own valid PIN, then my attendance is recorded once for my account.</li>
-      <li>Given I enter an invalid PIN or there is no open session, then my attendance is not recorded.</li>
+      <li>Given an open session, when I submit a face photo and my own registration number, then my attendance is recorded once for my signed-in account.</li>
+      <li>Given my registration number does not match my account or there is no open session, then my attendance is not recorded.</li>
       <li>Given I have already checked in, when I try again, then the system shows a duplicate-check-in message.</li>
     </ul>
   </div>
@@ -227,7 +228,7 @@
       <tbody>
         <tr><td>Name, email, registration number</td><td>Identify and authenticate students</td><td>Legitimate educational interest</td><td>Duration of enrolment plus statutory record period</td></tr>
         <tr><td>Attendance records</td><td>Prove lecture attendance</td><td>Legitimate educational interest</td><td>Academic year plus two years</td></tr>
-        <tr><td>School ID photo</td><td>Temporary file-signature and size check during kiosk check-in</td><td>Not retained</td><td>Discarded after the check-in request</td></tr>
+        <tr><td>Face photo</td><td>Temporary file-signature and size check during check-in</td><td>Not retained</td><td>Discarded after the check-in request</td></tr>
         <tr><td>Consent records</td><td>Demonstrate lawful processing</td><td>Legal obligation</td><td>Seven years</td></tr>
         <tr><td>Disputes and audit logs</td><td>Investigate errors and misuse</td><td>Legitimate interest</td><td>Two years</td></tr>
       </tbody>
@@ -235,9 +236,9 @@
 
     <h2>Consent flow</h2>
     <p>
-      A student first sees a plain-language explanation of face verification, the data collected, the purpose,
-      retention period and the alternative ID-plus-PIN method. Consent is recorded with a timestamp and consent
-      version. The student may withdraw consent at any time; face templates are deactivated immediately.
+      The student page explains that the face photo is only checked for file type and size, is not saved, and is
+      not used for face recognition. Students can update their recorded consent preference; the prototype does
+      not create or retain face templates.
     </p>
 
     <h2>Data minimisation and security</h2>
@@ -260,9 +261,9 @@
 
     <h2>Data Protection Impact Assessment</h2>
     <p>
-      <strong>Risk:</strong> face recognition may misidentify a student or exclude students who cannot or do not
-      wish to use biometrics. <strong>Mitigation:</strong> the ID-plus-PIN fallback is always available, lecturer
-      override is auditable, descriptors are encrypted, consent is voluntary and no images are retained.
+      <strong>Risk:</strong> students may misunderstand a face-photo capture as automated biometric verification.
+      <strong>Mitigation:</strong> the interface states that face recognition is not implemented, photos are not
+      retained, check-ins are bound to the signed-in account, and lecturer corrections require a reason.
     </p>
 
     <h2>Check-in sequence diagram</h2>
@@ -279,10 +280,10 @@
         <line x1="680" y1="50" x2="680" y2="310" stroke="#9ca3af"/>
 
         <line x1="70" y1="85" x2="290" y2="85" stroke="#1d4ed8" marker-end="url(#arrow)"/>
-        <text x="90" y="78">Upload ID photo and enter PIN</text>
+        <text x="90" y="78">Capture face photo and enter registration number</text>
 
         <line x1="290" y1="120" x2="520" y2="120" stroke="#1d4ed8" marker-end="url(#arrow)"/>
-        <text x="305" y="113">Check file and PIN</text>
+        <text x="305" y="113">Check file and account registration number</text>
 
         <line x1="520" y1="155" x2="520" y2="185" stroke="#1d4ed8"/>
         <text x="430" y="175">Bind to signed-in student</text>
